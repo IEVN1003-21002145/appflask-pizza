@@ -1,0 +1,132 @@
+{% extends "layout.html" %}
+
+{% block content %}
+{% import "_macros.html" as macro %}
+<h1>Registro de Pedidos - Pizzería</h1>
+
+<!-- Mostrar mensaje de confirmación si existe -->
+{% if mensaje_confirmacion %}
+<div class="alert alert-success" role="alert">
+    <h4>{{ mensaje_confirmacion }}</h4>
+</div>
+{% endif %}
+<!-- UN SOLO FORMULARIO PRINCIPAL -->
+<form action="" method="post" class="form-control" novalidate>
+    <!-- Sección de datos del cliente -->
+    <h2>Datos del Cliente</h2>
+    {{ macro.campo2(cliente_form.nombre) }}
+    {{ macro.campo2(cliente_form.direccion) }}
+    {{ macro.campo2(cliente_form.telefono) }}
+    <!--<p><strong>Fecha:</strong> {{ fecha }}</p> -->
+    
+    <!-- Sección para agregar pizzas -->
+    <h2>Agregar Pizza</h2>
+    
+    <!-- Campo de Tamaño como Radio Buttons -->
+    <div class="form-group">
+        <label>{{ pizza_form.tamaño.label.text }}</label>
+        {% for subfield in pizza_form.tamaño %}
+        <div class="form-check">
+            {{ subfield(class="form-check-input") }}
+            <label class="form-check-label" for="{{ subfield.id }}">
+                {{ subfield.label.text }}
+            </label>
+        </div>
+        {% endfor %}
+        {% if pizza_form.tamaño.errors %}
+        <div class="text-danger">
+            {% for error in pizza_form.tamaño.errors %}
+            <span>{{ error }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    <br>
+    <!-- Campo de Ingredientes como Checkboxes -->
+    <div class="form-group">
+        <label>{{ pizza_form.ingredientes.label.text }}</label>
+        {% for subfield in pizza_form.ingredientes %}
+        <div class="form-check">
+            {{ subfield(class="form-check-input") }}
+            <label class="form-check-label" for="{{ subfield.id }}">
+                {{ subfield.label.text }}
+            </label>
+        </div>
+        <br>
+        {% endfor %}
+        {% if pizza_form.ingredientes.errors %}
+        <div class="text-danger">
+            {% for error in pizza_form.ingredientes.errors %}
+            <span>{{ error }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    
+    {{ macro.campo2(pizza_form.cantidad) }}
+    <button type="submit" name="agregar" class="btn btn-primary">Agregar Pizza</button>
+    
+    <!-- Tabla de pizzas agregadas -->
+    {% if pizzas %}
+    <h2>Detalle del Pedido</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Tamaño</th>
+                <th>Ingredientes</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pizza in pizzas %}
+            <tr>
+                <td>{{ pizza.tamaño }}</td>
+                <td>{{ pizza.ingredientes }}</td>
+                <td>{{ pizza.cantidad_pizzas }}</td>
+                <td>${{ pizza.subtotal }}</td>
+                <td>
+                    <button type="submit" name="quitar" value="{{ loop.index0 }}" class="btn btn-danger btn-sm">Quitar</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <h3>Total Actual: ${{ total }}</h3>
+    
+    <!-- Botón para terminar pedido -->
+    <button type="submit" name="terminar" class="btn btn-success">Terminar Pedido</button>
+    {% endif %}
+</form>
+
+<!-- Sección de ventas acumuladas por cliente -->
+<h2>Ventas del dia</h2>
+{% if ventas_acumuladas %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Cliente</th>
+            <th>Total Acumulado</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for cliente, total in ventas_acumuladas.items() %}
+        <tr>
+            <td>{{ cliente }}</td>
+            <td>${{ total }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No hay ventas registradas.</p>
+{% endif %}
+
+<!-- Sección de ventas totales del día -->
+<h2>Ventas Totales del Día</h2>
+<div class="alert alert-info">
+    <h4>Total vendido hoy ({{ fecha }}): ${{ ventas_del_dia }}</h4>
+</div>
+
+{% endblock %}

@@ -1,28 +1,33 @@
-from wtforms import StringField, FloatField, EmailField, PasswordField, IntegerField, SelectField, RadioField
+from wtforms import StringField, FloatField, EmailField, PasswordField, IntegerField, SelectField, RadioField, TextAreaField, SelectMultipleField, widgets
 from wtforms.validators import InputRequired, NumberRange, Email
 from wtforms import validators
 from wtforms import Form
 from flask_wtf import FlaskForm 
-# ----- FIGURAS -----
-class FiguraForm(Form):
-    figura = RadioField('FIGURAS:', choices=[
-        ('rectangulo', 'RECTANGULO'),('circulo', 'CIRCULO'),
-        ('triangulo', 'TRIANGULO'), ('pentagono', 'PENTAGONO')], 
-        validators=[validators.DataRequired()])
-    num1 = FloatField('numero 1:',
-        [validators.DataRequired(message="El numero es obligatorio")])
-    num2 = FloatField('numero 2:',
-        [validators.DataRequired(message="El numero es obligatorio")]) 
-# ----- ALUMNOS -----
-class UserForm(Form):
-    matricula = IntegerField('Matricula',
-        [validators.DataRequired(message="La matricula es obligatoria")])
-    
+
+class ClienteForm(Form):
     nombre = StringField('Nombre',
         [validators.DataRequired(message="El nombre es obligatorio")])
     
-    apellido = StringField('Apellido',
-        [validators.DataRequired(message="El apellido es obligatorio")])
+    direccion = StringField('Dirección',
+        [validators.DataRequired(message="La dirección es obligatoria")])
     
-    email = EmailField('Email',
-        [validators.Email(message="El email no es valido")])
+    telefono = StringField('Teléfono',
+        [validators.DataRequired(message="El teléfono es obligatorio")])
+
+class PizzaForm(Form):
+    tamaño = RadioField('Tamaño', choices=[
+        ('chica', 'Chica ($40)'), 
+        ('mediana', 'Mediana ($80)'), 
+        ('grande', 'Grande ($120)')
+    ], validators=[validators.DataRequired()])
+    
+    ingredientes = SelectMultipleField('Ingredientes', choices=[
+        ('jamon', 'Jamón ($10)'),
+        ('piña', 'Piña ($10)'),
+        ('champinones', 'Champiñones ($10)')
+    ], option_widget=widgets.CheckboxInput(), 
+       widget=widgets.ListWidget(prefix_label=False))
+    
+    cantidad = IntegerField('Número de pizzas',
+        [validators.DataRequired(message="La cantidad es obligatoria"),
+         validators.NumberRange(min=1, message="Debe ser al menos 1")])
